@@ -1,0 +1,76 @@
+{% extends "lab4_base.html" %}
+{% block title %}Book Reviews | KE Library{% endblock %}
+{% block content %}
+<section class="page-heading">
+    <span class="eyebrow">LEFT JOIN · CASE · COALESCE · HAVING</span>
+    <h1>Book Reviews</h1>
+    <p>Review totals, average ratings, and rating categories for every book.</p>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>All books and their reviews</h2>
+        <span class="count">{{ rows|length }} books</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Book</th><th>Reviews</th><th>Average rating</th><th>Label</th></tr></thead>
+            <tbody>
+            {% for r in rows %}
+                <tr>
+                    <td class="book-title">{{ r.title }}</td>
+                    <td>{{ r.reviews_count }}</td>
+                    <td>{{ "%.2f"|format(r.average_rating) }}</td>
+                    <td><span class="pill">{{ r.rating_label }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4">No books were found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Books rated above the overall average</h2>
+        <span class="count">{{ above_overall|length }}</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Book</th><th>Average rating</th></tr></thead>
+            <tbody>
+            {% for r in above_overall %}
+                <tr><td class="book-title">{{ r.title }}</td><td>{{ "%.2f"|format(r.average_rating) }}</td></tr>
+            {% else %}
+                <tr><td colspan="2">No books are above the overall average rating yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-title">
+        <h2>Individual reviews</h2>
+        <span class="count">{{ review_details|length }} reviews</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Book</th><th>Member</th><th>Rating</th><th>Review date</th></tr></thead>
+            <tbody>
+            {% for r in review_details %}
+                <tr>
+                    <td class="book-title">{{ r.title }}</td>
+                    <td>{{ r.member_name }}</td>
+                    <td><span class="pill">{{ r.rating }} / 5</span></td>
+                    <td>{{ r.review_date }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4">No reviews found. Run problem2_DML.sql after creating the REVIEW table.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
