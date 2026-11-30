@@ -1,322 +1,263 @@
-# KE Library
-### Lab 3 — Database Course Project
+# KE Library — Lab 5 Part II
 
 **Student Name:** Kareem Emara  
 **Student ID:** 2304032
 
----
-
 ## 1. Project Overview
 
-**KE Library** is a web-based Library Management System developed using Python, Flask, and Microsoft SQL Server.
+KE Library is a Flask-based Library Management System connected to Microsoft SQL Server. This submission extends the existing Lab 4 project with the **Lab 5 Part II** SQL tasks.
 
-The application provides a simple and user-friendly interface for managing books and authors. Users can register, log in, and perform basic database operations through the website.
+The project keeps the Lab 4 database and website structure. It adds the `REVIEW` table, review sample data, the Lab 5 SQL queries, and the Lab 5 Part II website pages. The existing Lab 4 tables and pages are retained.
 
-The project demonstrates the integration of a web application with relational databases and the implementation of CRUD operations.
+> **Database platform:** This implementation uses Microsoft SQL Server, SSMS, and `pyodbc` to continue the same setup as Lab 4. It does not use MySQL.
 
 ## 2. Technologies Used
 
-- **Python** — Application logic and backend development.
-- **Flask** — Web framework used to build the application.
-- **Microsoft SQL Server** — Relational database management system.
-- **SQL Server Management Studio (SSMS)** — Database creation and management.
-- **pyodbc** — Connects Python to SQL Server.
-- **HTML and CSS** — Website structure and styling.
-- **Jinja2** — Dynamic rendering of HTML templates.
-- **Git** — Version control (if used).
+- Python 3
+- Flask
+- Microsoft SQL Server
+- SQL Server Management Studio (SSMS)
+- Microsoft ODBC Driver 17 for SQL Server
+- `pyodbc`
+- `python-dotenv`
+- `bcrypt`
+- HTML, CSS, and Jinja2
 
 ## 3. Project Structure
 
 ```text
-LAB3-2304032/
-├── problem1_DDL.sql
-├── problem1_DML.sql
-├── problem1_Answers.txt
-├── problem1_questions.sql
+LAB5_Part2_2304032/
+├── README.md
+├── DB-LAB5.pdf
 ├── problem2_DDL.sql
 ├── problem2_DML.sql
-├── README.md
+├── problem2_Queries.sql
 └── website/
     ├── app.py
     ├── db.py
-    ├── requirements.txt
-    ├── templates/
-    │   ├── library.html
-    │   ├── login.html
-    │   ├── register.html
-    │   └── ...
+    ├── .gitignore
     ├── static/
-    │   └── ...
-    └── .env
+    │   ├── style.css
+    │   └── lab4.css
+    └── templates/
+        ├── login.html
+        ├── register.html
+        ├── library.html
+        ├── lab4_*.html
+        └── lab5_*.html
 ```
 
-*Note: This is an illustrative structure. The actual files and template names may vary depending on the final project files.*
+## 4. Database Configuration
 
-## 4. Database Design
+The application uses these SQL Server databases:
 
-The project uses two SQL Server databases.
-
-### 4.1 Registration Database
-
-The `registration` database handles user authentication.
-
-The `users` table stores information such as:
-
-- `user_id` — Unique user identifier.
-- `name` — User's name.
-- `email` — User's email address.
-- `password_hash` — Hashed password.
-- `registration_date` — Registration date.
-
-### 4.2 Library Database
-
-The `library` database stores information about books and their authors.
-
-**AUTHOR table**
-
-| Column | Description |
+| Database | Purpose |
 |---|---|
-| `author_id` | Unique author identifier |
-| `name` | Author's name |
-| `country` | Author's country |
+| `registration` | Stores website accounts used for login and registration |
+| `library` | Original library database used by the earlier project |
+| `library_lab4` | Library database used by the Lab 4 and Lab 5 Part II pages |
 
-**BOOK table**
+The connection settings are defined in `website/db.py`. The default configuration uses:
 
-| Column | Description |
-|---|---|
-| `book_id` | Unique book identifier |
-| `title` | Book title |
-| `price` | Book price |
-| `author_id` | ID of the book's author |
+- Server: `localhost`
+- Authentication: Windows Trusted Connection
+- Driver: `ODBC Driver 17 for SQL Server`
 
-### 4.3 Relationship
+If your SQL Server instance has a different name, update the `SERVER` value in all relevant connection strings in `website/db.py`. For example, a SQL Server Express instance may use `.\SQLEXPRESS`.
 
-The `BOOK` table contains a foreign key referencing `AUTHOR.author_id`.
+Make sure the Windows account running Flask has permission to access the databases.
 
-This represents a one-to-many relationship: one author can have multiple books.
+## 5. Lab 5 Part II — Database Setup
 
-The foreign key uses `ON DELETE CASCADE`, so deleting an author also deletes the books associated with that author.
+**Important:** Complete the Lab 4 database setup first. The Lab 5 scripts depend on the existing `BOOK`, `MEMBER`, `AUTHOR`, `PUBLISHER`, `CATEGORY`, and `LOAN` tables and their data in `library_lab4`.
 
-## 5. Main Features
-
-### User Authentication
-
-- User registration.
-- User login and logout.
-- Password hashing.
-- Session-based authentication.
-
-### Author Management
-
-- Add a new author.
-- View authors and their countries.
-- Edit author information.
-- Delete an author.
-
-### Book Management
-
-- Add a new book and assign it to an author.
-- View books and their details.
-- Edit book information.
-- Delete a book.
-
-### User Interface
-
-- Dark-themed interface.
-- Responsive layout for different screen sizes.
-- Separate forms and cards for books and authors.
-- Confirmation prompts before deleting records.
-
-## 6. Requirements
-
-Before running the project, make sure the following are installed:
-
-- Python 3.
-- Microsoft SQL Server.
-- SQL Server Management Studio (SSMS).
-- Microsoft ODBC Driver 17 for SQL Server.
-
-## 7. Database Setup
+### Step 1 — Open the existing database
 
 1. Open SQL Server Management Studio.
-2. Connect to your SQL Server instance.
-3. Create the required `registration` and `library` databases if they do not already exist.
-4. Execute the appropriate SQL scripts to create the tables and insert the initial data.
-5. Verify that the required tables and relationships have been created successfully.
+2. Connect to the same SQL Server instance configured in `website/db.py`.
+3. Confirm that the `library_lab4` database exists and contains the Lab 4 tables and sample data.
 
-Run the SQL scripts in the correct order according to their contents and database dependencies.
+### Step 2 — Run the DDL script
 
-## 8. Installation and Execution
+Open `problem2_DDL.sql` in SSMS and execute it.
 
-### Step 1: Open the Website Directory
+This script:
 
-Open a terminal and navigate to the website folder:
+- Uses the `library_lab4` database.
+- Creates the `REVIEW` table if it does not already exist.
+- Adds the review primary key, foreign keys, rating check constraint, and unique constraint on each book/member pair.
+- Creates or updates the `book_details` view.
 
-```powershell
-cd "D:\college\level 3\Database\labs\LAB3-2304032\website"
+The script does **not** drop or recreate the existing Lab 4 tables.
+
+### Step 3 — Run the DML script
+
+Open `problem2_DML.sql` and execute it.
+
+It inserts eight sample reviews. It matches books using their titles and members using their email addresses, rather than assuming specific identity IDs. The insert is protected against duplicate book/member reviews, so it can be run again without inserting the same review pairs twice.
+
+The sample member emails must exist in the `MEMBER` table, and the sample book titles must exist in the `BOOK` table. If your Lab 4 data is different, update the matching values in the seed script before running it.
+
+### Step 4 — Run the Lab 5 queries
+
+Open `problem2_Queries.sql` and execute it to test the required query groups:
+
+- Above-average book prices
+- Books and members that have never borrowed
+- Category price comparisons
+- Member loan averages and authors with borrowed books
+- Review counts, average ratings, and rating labels
+- Country set operations and combined author/member names
+
+### Step 5 — Verify the REVIEW table
+
+You can verify that the table exists and that its review rows were inserted by running:
+
+```sql
+USE library_lab4;
+GO
+
+SELECT TABLE_SCHEMA, TABLE_NAME
+FROM INFORMATION_SCHEMA.TABLES
+WHERE TABLE_NAME = 'REVIEW';
+
+SELECT
+    r.review_id,
+    b.title AS book_title,
+    m.name AS member_name,
+    r.rating,
+    r.review_date
+FROM dbo.REVIEW AS r
+INNER JOIN dbo.BOOK AS b ON b.book_id = r.book_id
+INNER JOIN dbo.MEMBER AS m ON m.member_id = r.member_id
+ORDER BY r.review_id;
 ```
 
-Adjust the path if the project is stored in a different location.
+The sample data script is designed to insert eight reviews when all referenced books and members are present.
 
-### Step 2: Create a Virtual Environment
+## 6. Lab 5 Part II — Website Pages
+
+After logging in, the website opens the Lab 5 Part II section.
+
+| Page | What it displays |
+|---|---|
+| Above Average | Books priced above the overall average book price |
+| Never Borrowed | Books never borrowed and members who never borrowed |
+| Category | The most expensive book in each category and books priced above their category average |
+| Active Members | Members whose loan count is above the average and authors with borrowed books |
+| Reviews | Review counts, average ratings, rating labels, and review details |
+| Countries | Country lists using `UNION`, `INTERSECT`, and `EXCEPT`, plus author/member names using `UNION ALL` |
+
+The navigation displays page names without the F2.x numbering. The existing Lab 4 pages remain in the project.
+
+## 7. Installation and Running the Website
+
+### Requirements
+
+Install or configure:
+
+- Python 3
+- Microsoft SQL Server
+- SQL Server Management Studio (SSMS)
+- Microsoft ODBC Driver 17 for SQL Server
+
+### Step 1 — Open the website folder
+
+Open PowerShell or Command Prompt and navigate to the `website` directory:
+
+```powershell
+cd path\to\LAB5_Part2_2304032\website
+```
+
+Replace the example path with the actual location of the extracted project.
+
+### Step 2 — Create and activate a virtual environment (recommended)
 
 ```powershell
 python -m venv .venv
-```
-
-### Step 3: Activate the Virtual Environment
-
-```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks script execution, use the activation method appropriate for your system.
+If PowerShell prevents script activation, use Command Prompt:
 
-### Step 4: Install Dependencies
-
-```powershell
-pip install -r requirements.txt
+```bat
+.venv\Scripts\activate.bat
 ```
 
-### Step 5: Configure the Database Connection
+### Step 3 — Install Python dependencies
 
-Check `db.py` and configure the SQL Server connection settings to match your local environment.
+```bash
+python -m pip install flask pyodbc python-dotenv bcrypt
+```
 
-The current project uses Windows trusted authentication and ODBC Driver 17.
+### Step 4 — Configure the Flask secret key
 
-Ensure that the required databases exist and that your Windows account has permission to access them.
+Create a file named `.env` inside the `website` folder:
 
-If the application uses a `.env` file, configure the required environment variables according to the application's code.
+```env
+SECRET_KEY=replace-this-with-a-long-random-secret
+```
 
-### Step 6: Run the Application
+Use your own random secret value. Do not publish the `.env` file.
 
-```powershell
+### Step 5 — Check database connections
+
+Open `website/db.py` and confirm that:
+
+- `SERVER` points to your SQL Server instance.
+- The `registration` database exists and contains the `users` table.
+- The `library_lab4` database exists and contains the Lab 4 tables and the Lab 5 `REVIEW` table.
+- Your Windows account can connect to these databases.
+
+### Step 6 — Run Flask
+
+From inside the `website` directory, run:
+
+```bash
 python app.py
 ```
 
-Open the local URL displayed in the terminal, typically:
+Open the local address shown in the terminal. Usually:
 
-`http://127.0.0.1:5000`
+```text
+http://127.0.0.1:5000
+```
 
-Register an account or log in to access the library management page.
+Log in using an existing account, or register a new account if the `registration` database is configured.
 
-## 9. Testing
+## 8. Troubleshooting
 
-The following operations should be tested before submission:
+### `Invalid object name 'REVIEW'`
 
-- Registering a new user and logging in.
-- Logging out and verifying the redirect behavior.
-- Adding, editing, and deleting authors.
-- Adding, editing, and deleting books.
-- Checking that books are associated with the correct authors.
-- Verifying that changes persist in SQL Server.
-- Testing the foreign key relationship and cascading deletion.
-- Restarting the application and confirming that saved data remains available.
+This means SQL Server cannot find the `REVIEW` table in the database used by the query.
 
-## 10. Security and Configuration
+1. Confirm that the website is connected to `library_lab4`.
+2. Execute `problem2_DDL.sql` in SSMS.
+3. Confirm that `REVIEW` appears in the table list.
+4. Execute `problem2_DML.sql` to insert the sample reviews.
+5. Restart Flask and open the Reviews page again.
 
-- Passwords should be stored as hashes rather than plain text.
-- Database connection settings and secrets should not be committed to a public repository.
-- The `.env` file and virtual environment should be excluded from version control.
-- Database operations should use parameterized queries to reduce SQL injection risks.
+### Login or registration database errors
 
-## 11. Conclusion
+Check that the `registration` database and its `users` table exist, and that the SQL Server connection in `website/db.py` is correct.
 
-KE Library demonstrates how Python, Flask, and Microsoft SQL Server can be integrated to build a functional web-based database application.
+### SQL Server connection errors
 
-The project combines user authentication, relational database design, foreign key constraints, and CRUD operations in a simple library management interface.
+Check that SQL Server is running, the ODBC Driver 17 is installed, the server/instance name is correct, and Windows Trusted Connection has permission to access the databases.
 
----
+### Missing or empty review data
 
+Check that the book titles and member emails in `problem2_DML.sql` match rows in the existing `BOOK` and `MEMBER` tables. Then run the verification query in Section 5.
 
----
+## 9. Notes Before Submission
 
-## Lab 4 — Problem 2: Library Database Pages
+- Run the Lab 4 database setup before the Lab 5 Part II scripts.
+- Do not run the original Lab 4 DDL script again unless you intentionally want to reset the Lab 4 database; it may drop and recreate Lab 4 tables and remove their data.
+- Run the Lab 5 DDL script before the Lab 5 DML script.
+- The Lab 5 DML script can be re-run without duplicating the same book/member review pairs.
+- Keep `.env` and `.venv` out of version control.
+- Test the Lab 5 pages, especially Reviews, before submitting.
 
-The Lab 4 implementation is added alongside the original Lab 3 library. It uses a separate SQL Server database named `library_lab4`, so the existing `registration` and `library` databases and their routes remain separate.
+## 10. Conclusion
 
-### Lab 4 website pages
-
-After signing in, open the original KE Library page and choose **Lab 4 Pages**, or visit `/library-lab4`.
-
-| Requirement | Route | Description |
-|---|---|---|
-| F2.1 | `/library-lab4/search` | Search by title keyword, price range, and category |
-| F2.2 | `/library-lab4/catalogue` | Full book catalogue with author, publisher, and category |
-| F2.3 | `/library-lab4/reports` | Category statistics, authors with at least two books, and price statistics |
-| F2.4 | `/library-lab4/loans` | Outstanding loans, members who never borrowed, and books never borrowed |
-| F2.5 | `/library-lab4/most-borrowed` | Top three most borrowed books and the member with most loans |
-| F2.6 | `/library-lab4/authors` | All authors including zero-book authors, and same-country author/publisher books |
-
-### Database setup
-
-1. Open SQL Server Management Studio.
-2. Create the `library_lab4` database if it does not already exist:
-   ```sql
-   CREATE DATABASE library_lab4;
-   GO
-   ```
-3. Run `problem2_DDL.sql` in SSMS.
-4. Run `problem2_DML.sql` once to insert the sample records.
-5. Run `problem2_Queries.sql` to verify the required queries.
-
-**Important:** The DDL script drops and recreates the six Lab 4 tables. Running it again deletes the current Lab 4 table data. Run the DML script only once after DDL unless you intentionally reset the database.
-
-### Run the Flask website
-
-1. Make sure SQL Server is running and the ODBC Driver 17 for SQL Server is installed.
-2. In `website/db.py`, verify the SQL Server instance name and database names in the connection strings. The default is `SERVER=localhost` with Windows Trusted Connection.
-3. Create a `.env` file in the `website` folder with a Flask secret key:
-   ```env
-   SECRET_KEY=replace-this-with-a-long-random-secret
-   ```
-4. Install dependencies (if they are not already installed):
-   ```bash
-   pip install flask pyodbc python-dotenv bcrypt
-   ```
-5. Start the application from the `website` folder:
-   ```bash
-   python app.py
-   ```
-6. Open the local URL printed by Flask, sign in, and click **Lab 4 Pages** on the original library page.
-
-### SQL Server compatibility note
-
-The assignment brief describes MySQL, while this project is implemented with Microsoft SQL Server. The website and SQL scripts therefore use SQL Server syntax, including `IDENTITY(1,1)` for generated IDs and `TOP` for top-N queries. If the instructor requires MySQL specifically, the scripts need dialect conversion before submission.
-#   2 3 0 4 0 3 2 - L A B _ 4 
- 
- 
-
-## Lab 5 — Part II (SQL Server continuation)
-
-This folder contains the Lab 5 Part II extension of the existing Lab 4 library project. It continues to use **Microsoft SQL Server, SSMS, Flask, and pyodbc**. The Lab 5 handout describes MySQL, but this project deliberately keeps the same SQL Server environment as Lab 4.
-
-### Database update (preserves Lab 4 data)
-
-1. Open the existing `library_lab4` database in SSMS.
-2. Run `problem2_DDL.sql`. It adds only the `REVIEW` table (if it does not already exist) and creates the optional `book_details` view. It does **not** drop or recreate any Lab 4 tables.
-3. Run `problem2_DML.sql` to insert the eight review rows. The inserts are guarded so running the script again does not duplicate reviews.
-4. Run `problem2_Queries.sql` to test F2.1–F2.6.
-5. In `website/db.py`, keep the `library_lab4` connection pointed at the same SQL Server instance used for Lab 4.
-6. Start the Flask application from `website` using `python app.py`, sign in, and open the **Lab 5 · SQL** link in the navigation.
-
-### Lab 5 Part II pages
-
-- F2.1 Above the average price
-- F2.2 Books and members never borrowed
-- F2.3 Most expensive book per category and above-category-average books
-- F2.4 Active members and authors with borrowed books
-- F2.5 Reviews, average ratings, and rating labels
-- F2.6 Countries and combined author/member list
-
-The existing Lab 4 pages and tables are retained. The new seed data uses the existing Lab 4 book/member IDs, so run it after the original Lab 4 DDL and DML have already been executed.
-
-
-## Lab 5 Part II updates
-
-- The website header and sign-in page are branded as **Lab 5 Part II**.
-- After sign-in or account creation, the website opens the Lab 5 Part II pages.
-- The navigation labels show page names without the F2.x numbering.
-- To populate the Reviews page, run `problem2_DDL.sql` once, then run `problem2_DML.sql`. The review seed script looks up books by title and members by email, so it does not depend on identity IDs being exactly 1, 2, 3, etc. It is safe to run again without duplicating reviews.
-#   L A B 5 _ 2 3 0 4 0 3 2 _ 2 3 0 4 1 2 2  
- 
+Lab 5 Part II extends the KE Library project by applying SQL subqueries, correlated subqueries, common table expressions, aggregate functions, set operators, and review-related constraints. It continues the existing Lab 4 SQL Server and Flask setup while retaining the earlier project functionality.
